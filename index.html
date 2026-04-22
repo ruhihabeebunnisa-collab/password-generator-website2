@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass | Advanced Generator</title>
+    <style>
+        /* CSS DESIGN */
+        :root {
+            --primary: #4facfe;
+            --secondary: #00f2fe;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .output-box {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        #password-display {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.25rem;
+            color: var(--secondary);
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.2s;
+            filter: grayscale(1);
+        }
+
+        .copy-btn:hover { filter: grayscale(0); transform: scale(1.1); }
+
+        .strength-bar {
+            height: 6px;
+            width: 100%;
+            background: #334155;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        #strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: 0.4s ease;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        input[type="number"] {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            width: 60px;
+        }
+
+        /* Modern Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: 0.3s;
+        }
+
+        .generate-btn:hover {
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SecurePass</h1>
+
+    <div class="output-box">
+        <span id="password-display">Click Generate</span>
+        <button class="copy-btn" id="copy-btn" title="Copy to Clipboard">📋</button>
+    </div>
+
+    <div class="strength-bar">
+        <div id="strength-fill"></div>
+    </div>
+
+    <div class="settings">
+        <div class="setting-item">
+            <label>Password Length</label>
+            <input type="number" id="length" min="6" max="50" value="16">
+        </div>
+        
+        <div class="setting-item">
+            <label>Uppercase (A-Z)</label>
+            <label class="switch">
+                <input type="checkbox" id="upper" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <label>Numbers (0-9)</label>
+            <label class="switch">
+                <input type="checkbox" id="number" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting-item">
+            <label>Symbols (!@#$)</label>
+            <label class="switch">
+                <input type="checkbox" id="symbol" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <button class="generate-btn" id="generate">GENERATE NEW KEY</button>
+</div>
+
+<script>
+    /* JAVASCRIPT LOGIC */
+    const display = document.getElementById('password-display');
+    const lengthInput = document.getElementById('length');
+    const upperCheck = document.getElementById('upper');
+    const numberCheck = document.getElementById('number');
+    const symbolCheck = document.getElementById('symbol');
+    const generateBtn = document.getElementById('generate');
+    const copyBtn = document.getElementById('copy-btn');
+    const strengthFill = document.getElementById('strength-fill');
+
+    const chars = {
+        lower: "abcdefghijklmnopqrstuvwxyz",
+        upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        number: "0123456789",
+        symbol: "!@#$%^&*()_+~`|}{[]:;?><,./-="
+    };
+
+    function generate() {
+        let pool = chars.lower;
+        let count = 0;
+
+        if (upperCheck.checked) { pool += chars.upper; count++; }
+        if (numberCheck.checked) { pool += chars.number; count++; }
+        if (symbolCheck.checked) { pool += chars.symbol; count++; }
+
+        const length = +lengthInput.value;
+        let password = "";
+
+        for (let i = 0; i < length; i++) {
+            password += pool.charAt(Math.floor(Math.random() * pool.length));
+        }
+
+        display.innerText = password;
+        updateStrength(length, count);
+    }
+
+    function updateStrength(len, varieties) {
+        let strength = 0;
+        if (len > 8) strength += 25;
+        if (len > 12) strength += 25;
+        if (varieties >= 2) strength += 25;
+        if (varieties >= 3) strength += 25;
+
+        strengthFill.style.width = strength + "%";
+        
+        if (strength <= 25) strengthFill.style.background = "#ef4444";
+        else if (strength <= 50) strengthFill.style.background = "#f59e0b";
+        else if (strength <= 75) strengthFill.style.background = "#3b82f6";
+        else strengthFill.style.background = "#10b981";
+    }
+
+    copyBtn.addEventListener('click', () => {
+        const text = display.innerText;
+        if (text === "Click Generate") return;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Password copied to clipboard!");
+        });
+    });
+
+    generateBtn.addEventListener('click', generate);
+
+    // Initial Generate
+    generate();
+</script>
+
+</body>
+</html>
